@@ -26,6 +26,7 @@ target_include_directories(platform PUBLIC
 target_link_libraries(platform PRIVATE
     pico_stdlib
     hardware_adc
+    hardware_uart
 )
 
 add_library(logic STATIC
