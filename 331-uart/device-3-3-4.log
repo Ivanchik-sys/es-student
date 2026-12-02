@@ -1,0 +1,64 @@
+задание: 3.3.4
+проект: 331-uart
+устройство: 2e8a:000a
+серийный номер: E663589863421C2E
+порт: COM5
+начало: 2026-12-02T21:43:27
+   0.001 --> 
+   0.559 --> help
+   0.562 <-- help
+   0.562 <-- help             list of commands
+   0.562 <-- info             device passport
+   0.562 <-- uptime           time since reset
+   0.562 <-- pi_start         start pi calculation: pi_start [terms]
+   0.562 <-- pi               pi calculation state
+   0.563 <-- profiling        superloop iteration: average and maximum
+   0.563 <-- profiling_reset  reset maximum iteration
+   0.563 <-- led_enable       switch led to ON
+   0.563 <-- led_disable      switch led to OFF
+   0.563 <-- led_blink        switch led to BLINK
+   0.563 <-- led_period       set led period in ms: led_period [period]
+   0.567 <-- button           button state and press count
+   0.567 <-- edge             rise and fall of the RC line: edge pp|od
+   0.567 <-- loop             UART0 loopback: loop internal|pins
+   0.567 <-- echo             text through UART0 and back: echo <text>
+   0.567 <-- link             text from UART0 to UART1 and back: link <text>
+   0.622 <-- baud_shift       shift UART1 baud rate: baud_shift <percent>
+   0.622 <-- text             32 characters from UART1 to UART0
+   0.622 <-- parity           parity of UART0 and UART1: parity <rx> <tx>
+   0.622 <-- block            64 bytes from UART1 to UART0: block irq|poll
+   1.619 --> info
+   1.679 <-- info
+   1.679 <-- name: es-uart
+   1.679 <-- version: 1.0.0
+   1.679 <-- project: 331-uart
+   1.679 <-- repo: https://github.com/Ivanchik-sys/es-student
+   1.679 <-- board: pico
+   1.679 <-- serial: E663589863421C2E
+   1.679 <-- chip: manufacturer 0x927, part 0x0002, revision 2
+   1.679 <-- pico-sdk: 2.3.0
+   2.681 --> loop pins
+   2.742 <-- loop pins
+   2.742 <-- loop: pins
+   3.242 --> parity none none
+   3.303 <-- parity none none
+   3.303 <-- parity: uart0 none, uart1 none
+   3.802 --> baud_shift 0
+   3.863 <-- baud_shift 0
+   3.863 <-- baud_shift: uart1 115207 baud
+   4.364 --> block irq
+   4.425 <-- block irq
+   4.425 <-- block irq: 64/64 match, err: none
+   4.922 --> block poll
+   4.984 <-- block poll
+   4.984 <-- block poll: 32/64 match, err: OE
+   5.480 --> block irq
+   5.542 <-- block irq
+   5.542 <-- block irq: 64/64 match, err: none
+   6.044 --> block poll
+   6.106 <-- block poll
+   6.106 <-- block poll: 32/64 match, err: OE
+   6.545 --> block xx
+   6.607 <-- block xx
+   6.607 <-- error: usage block irq|poll
+итог: отправлено кадров 11, принято строк 46

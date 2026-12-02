@@ -17,6 +17,8 @@
 #include "systime/systime.h"
 #include <stdio.h>
 
+#define BLOCK_SIZE 64
+
 static void cmd_help(const command_t *command);
 static void cmd_info(const command_t *command);
 static void cmd_uptime(const command_t *command);
@@ -36,6 +38,7 @@ static void cmd_link(const command_t *command);
 static void cmd_baud_shift(const command_t *command);
 static void cmd_text(const command_t *command);
 static void cmd_parity(const command_t *command);
+static void cmd_block(const command_t *command);
 
 const api_command_t api_commands[] = {
     { "help", "list of commands", cmd_help},
@@ -57,7 +60,11 @@ const api_command_t api_commands[] = {
     { "baud_shift", "shift UART1 baud rate: baud_shift <percent>", cmd_baud_shift },
     { "text", "32 characters from UART1 to UART0", cmd_text },
     { "parity", "parity of UART0 and UART1: parity <rx> <tx>", cmd_parity },
+    { "block", "64 bytes from UART1 to UART0: block irq|poll", cmd_block },
 };
+
+static uint8_t block_tx_data[BLOCK_SIZE];
+static bool block_use_irq = false;
 
 const uint32_t api_command_count = sizeof(api_commands) / sizeof(api_commands[0]);
 
@@ -570,4 +577,64 @@ static void cmd_parity(const command_t *command)
     platform_uart_parity_set(PLATFORM_UART1, p1);
 
     printf("parity: uart0 %s, uart1 %s\n", command->argv[0], command->argv[1]);
+}
+
+// Колбэкк завершения передачи блока 64 байта UART1 -> UART0
+static void print_block(const uint8_t *data, size_t size, uint32_t errors)
+{
+    // Прерывание приёма запретить после завершения обмена
+    platform_uart_rx_irq_set(false);
+
+    const char *mode_str = block_use_irq ? "irq" : "poll";
+
+    // match — байты есть (size > 0) и совпадают с первыми байтами переданного блока
+    bool is_match = (size > 0) && (memcmp(data, block_tx_data, size) == 0);
+
+    printf("block %s: %lu/%d %s, ",
+           mode_str,
+           (unsigned long)size,
+           BLOCK_SIZE,
+           is_match ? "match" : "mismatch");
+    print_errors(errors);
+    printf("\n");
+}
+
+static void cmd_block(const command_t *command)
+{
+    if (command->argc != 1)
+    {
+        printf("error: usage block irq|poll\n");
+        return;
+    }
+
+    const char *arg = command->argv[0];
+    if (strcmp(arg, "irq") == 0)
+    {
+        block_use_irq = true;
+    }
+    else if (strcmp(arg, "poll") == 0)
+    {
+        block_use_irq = false;
+    }
+    else
+    {
+        printf("error: usage block irq|poll\n");
+        return;
+    }
+
+    // Заполнить блок номерами 0..63
+    for (uint8_t i = 0; i < BLOCK_SIZE; i++)
+    {
+        block_tx_data[i] = i;
+    }
+
+    // Включить или выключить прерывание приёма UART0 согласно аргументу
+    platform_uart_rx_irq_set(block_use_irq);
+
+    // Запустить обмен UART1 -> UART0
+    if (!uart_task_start(PLATFORM_UART1, PLATFORM_UART0, block_tx_data, BLOCK_SIZE, print_block))
+    {
+        platform_uart_rx_irq_set(false);
+        printf("error: uart is busy\n");
+    }
 }

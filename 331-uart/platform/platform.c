@@ -3,6 +3,7 @@
 #include "hardware/gpio.h"
 #include "hardware/adc.h"
 #include "hardware/uart.h"
+#include "hardware/irq.h"
 
 
 #define PLATFORM_LED_PIN PICO_DEFAULT_LED_PIN 
@@ -29,9 +30,28 @@
 
 #define UART_BAUD 115200
 
+// принятое обработчиком прерывания: блок длиннее очереди приёма
+#define RX_BUFFER_SIZE 128
+
+static volatile uint8_t rx_buffer[RX_BUFFER_SIZE];
+static volatile uint32_t rx_count;
+
 static uart_inst_t *uart_of(platform_uart_t uart)
 {
     return uart == PLATFORM_UART0 ? uart0 : uart1;
+}
+
+// обработчик UART0_IRQ: забирает из очереди приёма всё, что там есть
+static void on_uart0_rx(void)
+{
+    while (uart_is_readable(uart0))
+    {
+        uint8_t byte = uart_get_hw(uart0)->dr & 0xff;
+        if (rx_count < RX_BUFFER_SIZE)
+        {
+            rx_buffer[rx_count++] = byte;
+        }
+    }
 }
 
 void platform_init(void)
@@ -57,6 +77,9 @@ void platform_init(void)
     gpio_set_function(UART1_TX_PIN, GPIO_FUNC_UART);
     gpio_set_function(UART1_RX_PIN, GPIO_FUNC_UART);
     platform_uart_loop_set(false);
+
+    irq_set_exclusive_handler(UART0_IRQ, on_uart0_rx);
+    irq_set_enabled(UART0_IRQ, true);
 }
 
 void platform_led_set(bool on)
@@ -119,6 +142,11 @@ void platform_uart_clear(platform_uart_t uart)
 
     // запись в UARTECR сбрасывает признаки ошибок
     uart_get_hw(u)->rsr = 0;
+
+    if (uart == PLATFORM_UART0)
+    {
+        rx_count = 0;
+    }
 }
 
 bool platform_uart_put(platform_uart_t uart, uint8_t byte)
@@ -144,6 +172,16 @@ size_t platform_uart_read(platform_uart_t uart, uint8_t *data, size_t size)
 {
     uart_inst_t *u = uart_of(uart);
     size_t n = 0;
+
+    if (uart == PLATFORM_UART0)
+    {
+        size_t copy_len = (rx_count < size) ? rx_count : size;
+        for (size_t i = 0; i < copy_len; i++)
+        {
+            data[n++] = rx_buffer[i];
+        }
+        rx_count = 0;
+    }
 
     while (uart_is_readable(u) && n < size)
     {
@@ -172,4 +210,10 @@ void platform_uart_parity_set(platform_uart_t uart, platform_parity_t parity)
     };
 
     uart_set_format(uart_of(uart), 8, 1, parities[parity]);
+}
+
+void platform_uart_rx_irq_set(bool on)
+{
+    // прерывание по четырём байтам в очереди и по паузе на линии
+    uart_set_irqs_enabled(uart0, on, false);
 }
