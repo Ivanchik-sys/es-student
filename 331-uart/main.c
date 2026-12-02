@@ -6,6 +6,7 @@
 #include "button-task/button-task.h"
 #include "edge-task/edge-task.h"
 #include "uart-task/uart-task.h"
+#include "block-task/block-task.h"
 
 #include "profiling/profiling.h"
 #include "logging/log.h"
@@ -55,6 +56,7 @@ int main()
         edge_task_handle();
         profiling_stop(PROFILING_EDGE);
 
+        block_task_handle();
         uart_task_handle();
         
         profiling_start(PROFILING_COMMAND);
