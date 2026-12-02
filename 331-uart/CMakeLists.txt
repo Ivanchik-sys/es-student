@@ -35,6 +35,7 @@ add_library(logic STATIC
     logic/button-task/button-task.c
     logic/pi-task/pi-task.c
     logic/edge-task/edge-task.c
+    logic/uart-task/uart-task.c
 )
 
 

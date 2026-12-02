@@ -5,6 +5,7 @@
 #include "api/api.h"
 #include "button-task/button-task.h"
 #include "edge-task/edge-task.h"
+#include "uart-task/uart-task.h"
 
 #include "profiling/profiling.h"
 #include "logging/log.h"
@@ -53,6 +54,8 @@ int main()
         profiling_start(PROFILING_EDGE);
         edge_task_handle();
         profiling_stop(PROFILING_EDGE);
+
+        uart_task_handle();
         
         profiling_start(PROFILING_COMMAND);
         const command_t *command = stdio_text_protocol_handle();

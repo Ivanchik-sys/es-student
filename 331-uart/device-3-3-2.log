@@ -1,0 +1,62 @@
+задание: 3.3.2
+проект: 331-uart
+устройство: 2e8a:000a
+серийный номер: E663589863421C2E
+порт: COM5
+начало: 2026-12-02T20:27:46
+   0.000 --> 
+   0.517 --> help
+   0.518 <-- help
+   0.518 <-- help             list of commands
+   0.518 <-- info             device passport
+   0.518 <-- uptime           time since reset
+   0.518 <-- pi_start         start pi calculation: pi_start [terms]
+   0.518 <-- pi               pi calculation state
+   0.521 <-- profiling        superloop iteration: average and maximum
+   0.521 <-- profiling_reset  reset maximum iteration
+   0.521 <-- led_enable       switch led to ON
+   0.521 <-- led_disable      switch led to OFF
+   0.521 <-- led_blink        switch led to BLINK
+   0.521 <-- led_period       set led period in ms: led_period [period]
+   0.580 <-- button           button state and press count
+   0.580 <-- edge             rise and fall of the RC line: edge pp|od
+   0.580 <-- loop             UART0 loopback: loop internal|pins
+   0.580 <-- echo             text through UART0 and back: echo <text>
+   1.546 --> info
+   1.610 <-- info
+   1.610 <-- name: es-uart
+   1.610 <-- version: 1.0.0
+   1.610 <-- project: 331-uart
+   1.610 <-- repo: https://github.com/Ivanchik-sys/es-student
+   1.610 <-- board: pico
+   1.610 <-- serial: E663589863421C2E
+   1.610 <-- chip: manufacturer 0x927, part 0x0002, revision 2
+   1.610 <-- pico-sdk: 2.3.0
+   2.578 --> loop internal
+   2.642 <-- loop internal
+   2.642 <-- loop: internal
+   3.095 --> echo ping
+   3.159 <-- echo ping
+   3.159 <-- rx: ping err: none
+   3.609 --> echo 0123456789ABCDEFGHIJKLMNOPQRSTUV
+   3.672 <-- echo 0123456789ABCDEFGHIJKLMNOPQRSTUV
+   3.672 <-- rx: 0123456789ABCDEFGHIJKLMNOPQRSTUV err: none
+   4.124 --> loop pins
+   4.188 <-- loop pins
+   4.188 <-- loop: pins
+   4.638 --> echo ping
+   4.703 <-- echo ping
+   4.703 <-- rx: ping err: none
+   5.154 --> echo 0123456789ABCDEFGHIJKLMNOPQRSTUV
+   5.217 <-- echo 0123456789ABCDEFGHIJKLMNOPQRSTUV
+   5.217 <-- rx: 0123456789ABCDEFGHIJKLMNOPQRSTUV err: none
+   5.669 --> echo 0123456789ABCDEFGHIJKLMNOPQRSTUVW
+   5.733 <-- echo 0123456789ABCDEFGHIJKLMNOPQRSTUVW
+   5.734 <-- error: text longer than 32
+   6.182 --> echo
+   6.245 <-- echo
+   6.246 <-- error: usage echo <text>
+   6.696 --> loop xx
+   6.760 <-- loop xx
+   6.760 <-- error: usage loop internal|pins
+итог: отправлено кадров 12, принято строк 43
