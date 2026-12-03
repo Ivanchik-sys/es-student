@@ -14,6 +14,7 @@ add_library(platform STATIC platform/platform.c)
 target_include_directories(platform PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(platform PRIVATE
     pico_stdlib
+    pico_multicore
     hardware_i2c
     hardware_spi
 )
@@ -21,6 +22,7 @@ target_link_libraries(platform PRIVATE
 add_library(logic STATIC
     logic/api/api.c
     logic/api/api-callbacks.c
+    logic/slave/slave.c
 )
 target_include_directories(logic PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/logic)
 target_link_libraries(logic
